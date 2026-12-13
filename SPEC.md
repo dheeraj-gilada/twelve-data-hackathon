@@ -85,6 +85,12 @@ The desktop and mobile mockups establish the visual hierarchy. Every displayed v
 - **PERF-3** — Bound history, pending work and revision retention. Use a rolling 5,000-minute demo window. Release old detail when its source expires and explain expiry. Coalesce buffered observations by minute while retaining extrema and event ordering. After background suspension, reconcile elapsed coverage and resume without replaying an unbounded queue.
 - **TEST-1** — Exercise model cases with controlled time and synthetic events. Check interactions on desktop Chrome and a touch phone, recording browser and viewport. Ask a viewer without narration to locate the low and explain the revised high. Record both answers, integration time, cleanup evidence and latency results before claiming acceptance.
 
+## Hosted Live and Replay access
+
+- **LIVE-1** — Anonymous visits start in synthetic replay. Live requires a separate owner passphrase on the hosted demo. After successful sign-in, open real BTC/USD history and streaming automatically. Switch back to Replay without reloading. Cancel the previous feed and discard late events. Provide sign-out.
+- **LIVE-2** — Enforce server authorization for both history and WebSocket upgrades. Use a secure, HTTP-only, same-site session cookie, expire it after eight hours and close associated sockets on logout. Keep the feed key exclusively in server runtime secrets. Verify denial anonymously and validate history, ticks, switching and logout with an authorized session.
+- **LIVE-3** — Show connecting, disconnected or unavailable status accurately. Keep Replay accessible during upstream failure. Public live sharing requires separate display authorization.
+
 ## Deployment and data access
 
 **Proposed deployment default.** Serve the compiled demo and a small server-side feed adapter from one HTTPS origin on a host supporting persistent outbound and inbound WebSockets. The library itself has no provider credentials or hosting dependency. The public URL opens keyless synthetic replay. Enable hosted live data only within confirmed event permissions and credits. If public distribution is restricted, record the entitled live session locally and publish replay. Keep the two modes explicitly labeled.
@@ -95,6 +101,7 @@ The desktop and mobile mockups establish the visual hierarchy. Every displayed v
 | `FEED_SYMBOL` | Optional server setting, default BTC/USD. Allow one verified instrument. |
 | `FEED_EXCHANGE` | Set if needed to select the same supported venue on history and streaming. Verify actual instrument identity before enabling live. |
 | `LIVE_ENABLED` | Server switch, default false. Require credentials and approved display scope before enabling. |
+| `LIVE_ACCESS_HASH` | SHA-256 digest of a generated owner passphrase, required for hosted live mode. |
 | `PUBLIC_ORIGIN` | Exact allowed HTTPS demo origin for hosted browser connections. Set after obtaining the host URL. Origin checks supplement request limits. |
 | `PORT` | Use the host-provided listening port when supplied. |
 
@@ -102,7 +109,7 @@ The desktop and mobile mockups establish the visual hierarchy. Every displayed v
 
 **DEP-2 · Protect access.** Keep keys out of client assets, browser requests, source maps, logs, error bodies, recordings, transcripts and Git. Validate origin, allowlist the instrument and intervals, cap request ranges and rate-limit clients. Share upstream subscriptions across viewers within quota. Reject arbitrary proxy destinations. Keep raw series in instance memory and expose only the selected readout in accessible text. Browser recipients can inspect data delivered to them.
 
-**DEP-3 · Smoke test.** Open the HTTPS URL in a fresh signed-out browser and on mobile. Verify replay works without credentials, survives reload and identifies itself throughout. Verify missing credentials disable live safely. Where enabled, confirm secure streaming, reconnect and recovery through the deployed adapter. Inspect browser traffic and artifacts for secrets. No database or user login is required for this design.
+**DEP-3 · Smoke test.** Open the HTTPS URL in a fresh signed-out browser and on mobile. Verify replay works without credentials, survives reload and identifies itself throughout. Verify missing credentials disable live safely. Where enabled, confirm secure streaming, reconnect and recovery through the deployed adapter. Inspect browser traffic and artifacts for secrets. Replay is accessible without signing in.
 
 ## Two-minute demo and submission
 

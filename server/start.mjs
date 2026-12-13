@@ -1,4 +1,5 @@
 import http from "node:http";
+import { accessControl } from "./access.mjs";
 import { readFile } from "node:fs/promises";
 import WebSocket, { WebSocketServer } from "ws";
 const {
@@ -9,8 +10,16 @@ const {
   FEED_SYMBOL = "BTC/USD",
   FEED_EXCHANGE = "Binance",
 } = process.env;
-const enabled = LIVE_ENABLED === "true" && !!key;
+
 const origin = PUBLIC_ORIGIN || "http://localhost:" + PORT;
+const access = accessControl(origin, process.env.LIVE_ACCESS_HASH);
+const local =
+  new URL(origin).hostname === "localhost" && !process.env.RAILWAY_PROJECT_ID;
+const enabled =
+  LIVE_ENABLED === "true" &&
+  !!key &&
+  access.configured &&
+  (local || origin.startsWith("https://"));
 const peers = new WebSocketServer({ noServer: true, maxPayload: 1024 });
 let socket,
   heartbeat,
@@ -77,7 +86,8 @@ function connect() {
     for (const peer of peers.clients) peer.close(1011);
   });
 }
-peers.on("connection", (peer) => {
+peers.on("connection", (peer, req) => {
+  access.attach(req, peer);
   peer.on("error", () => peer.terminate());
   peer.on("close", () => {
     if (!peers.clients.size) {
@@ -172,17 +182,26 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost"),
       path = url.pathname;
+    if (["/config", "/session", "/history"].includes(path))
+      res.setHeader("Cache-Control", "no-store");
+    if (path === "/session" && enabled) {
+      if (!allowed()) return reply(429, "{}");
+      return reply(await access.login(req, res), "");
+    }
     if (req.method !== "GET") return reply(405, "{}");
     if (path === "/config")
       return reply(
         200,
         JSON.stringify({
           live: enabled,
+          privateLive: enabled && access.required,
+          authorized: enabled && access.authenticate(req),
           symbol: FEED_SYMBOL,
           exchange: FEED_EXCHANGE,
         }),
       );
     if (path === "/history" && enabled) {
+      if (!access.authenticate(req)) return reply(401, "{}");
       if (
         req.headers.host !== new URL(origin).host ||
         req.headers["sec-fetch-site"] === "cross-site"
@@ -205,6 +224,7 @@ server.on("upgrade", (req, socket, head) => {
   if (
     !enabled ||
     req.url !== "/stream" ||
+    !access.authenticate(req) ||
     req.headers.origin !== origin ||
     peers.clients.size >= 32 ||
     !allowed()
@@ -214,6 +234,6 @@ server.on("upgrade", (req, socket, head) => {
     peers.emit("connection", peer),
   );
 });
-server.listen(Number(PORT), "0.0.0.0", () =>
+server.listen(Number(PORT), enabled && local ? "127.0.0.1" : "0.0.0.0", () =>
   console.log("MinuteLens listening on", PORT),
 );

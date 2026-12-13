@@ -1,5 +1,5 @@
 import { bucket, minute, Series, Recovery } from "/dist/index.js";
-export function live(chart, report) {
+export function live(chart, report, onExpired) {
   const series = new Series(),
     abort = new AbortController();
   chart.setSeries(series);
@@ -84,7 +84,11 @@ export function live(chart, report) {
         chart.refresh();
       }
     };
-    socket.onclose = () => {
+    socket.onclose = (event) => {
+      if (!stopped && event.code === 4001) {
+        onExpired();
+        return;
+      }
       if (stopped || denied) return;
       ready = false;
       down ??= Date.now();

@@ -42,7 +42,7 @@ For custom feeds, mark the affected interval with `series.mark(from, until)` and
 
 Use a private server environment with `LIVE_ENABLED=true` and `TWELVE_DATA_API_KEY` supplied by a secret store. Run `npm run demo`. Use the exact localhost origin above or set `PUBLIC_ORIGIN` to the browser origin. For a private local environment file, run `npm run build` followed by `node --env-file=.env server/start.mjs`. Never commit credentials. Defaults are BTC/USD and Binance. Confirm the same venue for both APIs before changing `FEED_SYMBOL` and `FEED_EXCHANGE`.
 
-The production build runs `npm ci && npm run build` and starts with `npm start`. The server listens on the platform PORT, default 3000. For hosted live use, configure HTTPS, WebSocket upgrades, exact PUBLIC_ORIGIN and appropriate feed rights. Anyone with access to a live deployment can inspect the prices they receive. Keep live disabled on a public deployment until distribution is authorized.
+The production build runs `npm ci && npm run build` and starts with `npm start`. The server listens on the platform PORT, default 3000. For hosted live use, configure HTTPS, WebSocket upgrades, exact PUBLIC_ORIGIN and LIVE_ACCESS_HASH (the SHA-256 hex digest of a separate random owner access code). Use Live feed to sign in for eight hours, Replay to switch back, and Sign out to revoke the session. Authorized viewers can inspect received prices. Keep the code private. Anonymous visitors get synthetic replay.
 
 ## Repository map
 

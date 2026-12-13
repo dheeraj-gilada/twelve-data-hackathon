@@ -147,16 +147,81 @@ function change(next, animate = false) {
   el("switch").textContent = real ? "Replay" : "Live feed";
   el("symbol").textContent = real ? config.symbol : "BTC/USD";
   el("source").textContent = real
-    ? config.exchange + " · Live"
+    ? config.exchange + " · Twelve Data"
     : "Synthetic replay";
   el("caption").hidden = !real;
   el("caption").innerHTML = real
     ? '<a href="https://twelvedata.com">Data provided by Twelve Data</a> · UTC'
     : "Synthetic prices · All times UTC";
-  stop = real ? live(chart, report) : replay(chart, report, animate);
+  stop = real
+    ? live(chart, report, expiredSession)
+    : replay(chart, report, animate);
 }
 el("play").onclick = () => change("replay", true);
-el("switch").onclick = () => change(mode === "live" ? "replay" : "live");
+function expiredSession() {
+  config.authorized = false;
+  el("logout").hidden = true;
+  change("replay");
+  el("problem").textContent = "Session ended. Enter your access code again.";
+  el("access").showModal();
+}
+function startLive() {
+  config.authorized = true;
+  el("logout").hidden = !config.privateLive;
+  change("live");
+}
+el("switch").onclick = async () => {
+  if (mode === "live") return change("replay");
+  if (config.privateLive) {
+    const response = await fetch("/config");
+    if (!(await response.json()).authorized) {
+      el("problem").textContent = "";
+      el("access").showModal();
+      return;
+    }
+  }
+  startLive();
+};
+el("cancel").onclick = () => el("access").close();
+el("access").onclose = () => el("login").reset();
+el("login").onsubmit = async (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    const response = await fetch("/session", {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: el("pass").value.trim(),
+    });
+    if (!response.ok) {
+      el("problem").textContent =
+        response.status === 401
+          ? "Access code incorrect."
+          : "Live access unavailable. Try again later.";
+      return;
+    }
+    el("access").close();
+    startLive();
+  } catch {
+    el("problem").textContent = "Connection failed. Try again.";
+  } finally {
+    button.disabled = false;
+  }
+};
+el("logout").onclick = async () => {
+  if (mode === "live") change("replay");
+  const response = await fetch("/session", { method: "DELETE" }).catch(
+    () => null,
+  );
+  if (!response?.ok) {
+    el("status").textContent = "Sign out failed. Try again.";
+    return;
+  }
+  config.authorized = false;
+  el("logout").hidden = true;
+  change("replay");
+};
 el("prev").onclick = () => {
   active = Math.max(0, active - 1);
   chart.refresh();
@@ -183,6 +248,7 @@ fetch("/config")
   .then((c) => {
     config = c;
     el("switch").hidden = !c.live;
+    if (c.authorized) startLive();
   });
 window.addEventListener(
   "pagehide",

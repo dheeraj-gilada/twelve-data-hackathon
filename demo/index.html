@@ -44,6 +44,25 @@
         <span id="source">Synthetic replay</span>
         <span id="status" role="status"></span
         ><button id="switch" hidden>Live feed</button>
+        <button id="logout" hidden>Sign out</button>
+        <dialog id="access" aria-labelledby="access-title">
+          <form id="login">
+            <h2 id="access-title">Private live feed</h2>
+            <label for="pass">MinuteLens access code</label>
+            <input
+              type="password"
+              autocomplete="current-password"
+              id="pass"
+              required
+              maxlength="128"
+            />
+            <div id="problem" role="alert"></div>
+            <div class="buttons">
+              <button type="button" id="cancel">Cancel</button
+              ><button type="submit">Open live feed</button>
+            </div>
+          </form>
+        </dialog>
       </section>
       <div class="tools">
         <div id="ohlc"></div>
