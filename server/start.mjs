@@ -231,7 +231,7 @@ server.on("upgrade", (req, socket, head) => {
   )
     return socket.destroy();
   peers.handleUpgrade(req, socket, head, (peer) =>
-    peers.emit("connection", peer),
+    peers.emit("connection", peer, req),
   );
 });
 server.listen(Number(PORT), enabled && local ? "127.0.0.1" : "0.0.0.0", () =>
