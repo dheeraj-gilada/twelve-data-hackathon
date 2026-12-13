@@ -1,0 +1,454 @@
+@font-face {
+  font-family: Inter;
+  src: url(/inter.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: #f6f7fa;
+  color: #192238;
+  font:
+    14px Inter,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #e4e7ef;
+}
+nav,
+main {
+  width: min(1256px, 94%);
+  margin: auto;
+}
+nav,
+.top,
+.market,
+.actions,
+.tools,
+.controls,
+.group,
+.heading,
+footer,
+.brand,
+#ohlc,
+#values {
+  display: flex;
+  align-items: center;
+}
+nav {
+  height: 62px;
+}
+.brand {
+  font-size: 20px;
+  letter-spacing: -0.8px;
+  gap: 12px;
+}
+.brand i {
+  position: relative;
+  width: 5px;
+  height: 25px;
+  transform: skew(-14deg);
+  background: #6245dc;
+  margin: 0 10px;
+  border-radius: 3px;
+}
+.brand i:after,
+.brand i:before {
+  content: "";
+  position: absolute;
+  background: #8064ef;
+  width: 5px;
+  height: 15px;
+  border-radius: 3px;
+  left: -8px;
+  top: 7px;
+}
+.brand i:after {
+  left: 8px;
+  top: 3px;
+}
+a {
+  text-decoration: none;
+  color: #45516a;
+  font-weight: 550;
+  font-size: 13px;
+}
+.grow {
+  flex: 1;
+}
+.top,
+footer {
+  justify-content: space-between;
+}
+.top {
+  margin: 26px 0 20px;
+}
+.market,
+.actions {
+  gap: 13px;
+}
+.coin {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fa921b;
+  color: white;
+  font: bold 29px Arial;
+  width: 42px;
+  height: 42px;
+  transform: rotate(12deg);
+}
+h1,
+h2 {
+  margin: 0;
+  letter-spacing: -0.6px;
+}
+h1 {
+  font-size: 23px;
+  font-weight: 680;
+}
+h2 {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+#source,
+footer,
+#coverage,
+#hint {
+  font-size: 12px;
+  color: #626e82;
+}
+#source {
+  margin-top: 3px;
+}
+button {
+  font: inherit;
+  color: #435069;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  padding: 0 10px;
+  height: 34px;
+  border-radius: 7px;
+  font-weight: 550;
+  font-size: 13px;
+  white-space: nowrap;
+}
+button:hover {
+  background: #f0eff9;
+  color: #5635cc;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid #7457ec;
+  outline-offset: 1px;
+}
+.primary {
+  background: #6246d9;
+  color: white;
+  height: 39px;
+  padding: 0 17px;
+  box-shadow: 0 2px 4px #3927831a;
+}
+.primary:hover {
+  background: #5232be;
+  color: white;
+}
+#status {
+  font-size: 12px;
+  color: #4f5970;
+}
+.card {
+  background: white;
+  border: 1px solid #dfe3ec;
+  border-radius: 15px;
+  box-shadow: 0 3px 8px #20265005;
+  overflow: hidden;
+}
+.tools {
+  gap: 16px;
+  padding: 15px 20px 12px;
+}
+.group {
+  padding: 3px;
+  border-radius: 9px;
+  background: #f1f3f7;
+}
+.group button {
+  height: 29px;
+  width: 44px;
+}
+[aria-pressed="true"] {
+  background: white;
+  color: #5936cc;
+  box-shadow: 0 1px 4px #1b254520;
+}
+.divider {
+  height: 20px;
+  width: 1px;
+  background: #e5e8ee;
+}
+#ohlc,
+#values {
+  gap: 13px;
+  font-size: 12px;
+  font-weight: 550;
+}
+small {
+  color: #6d788d;
+  font-size: 11px;
+  font-weight: 500;
+  margin-right: 4px;
+}
+.controls button,
+.info button,
+#close {
+  font-size: 21px;
+  font-weight: 400;
+  min-width: 32px;
+}
+#latest {
+  font-size: 12px;
+  font-weight: 550;
+}
+#plot {
+  height: clamp(308px, 43vh, 545px);
+  margin: 6px 13px 0 18px;
+}
+#detail,
+#hint {
+  border-top: 1px solid #e5e7ef;
+  padding: 13px 23px 21px;
+}
+#hint {
+  padding: 19px;
+  text-align: center;
+}
+.heading {
+  gap: 12px;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  margin-top: 8px;
+}
+.minutes {
+  margin-right: 26px;
+  min-width: 0;
+}
+#mini {
+  width: 100%;
+  display: block;
+  height: 110px;
+}
+#slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+#slots button {
+  border-radius: 0 0 8px 8px;
+  font-size: 12px;
+}
+#slots .chosen {
+  background: #f0edff;
+  color: #5131bd;
+  font-weight: 650;
+}
+.info {
+  border-left: 1px solid #e3e7ed;
+  padding-left: 28px;
+}
+.info .heading {
+  gap: 4px;
+}
+.info button {
+  height: 28px;
+  background: #f5f6fa;
+}
+#selected {
+  font-size: 14px;
+  min-width: 88px;
+  text-align: center;
+}
+#state {
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  color: #5640b1;
+  background: #f0edff;
+  margin-left: 8px;
+  font-weight: 600;
+}
+#values {
+  margin: 13px 0;
+  justify-content: space-between;
+  max-width: 440px;
+}
+#values small {
+  display: block;
+  margin-bottom: 4px;
+}
+#reason {
+  font-size: 12px;
+  color: #5c677d;
+  line-height: 1.6;
+}
+#reason strong {
+  color: #5537bd;
+  display: block;
+  font-size: 14px;
+}
+footer {
+  margin: 13px 3px 20px;
+}
+@media (max-width: 920px) {
+  .tools {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .divider {
+    display: none;
+  }
+  #ohlc {
+    order: 5;
+    width: 100%;
+    padding: 5px 0;
+  }
+  .split {
+    grid-template-columns: 1fr 1fr;
+  }
+  .info {
+    padding-left: 14px;
+  }
+  .minutes {
+    margin-right: 14px;
+  }
+  #values {
+    gap: 4px;
+  }
+}
+@media (max-width: 740px) {
+  nav {
+    height: 49px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .top {
+    margin: 16px 0;
+    gap: 6px;
+  }
+  .coin {
+    width: 31px;
+    height: 31px;
+    font-size: 22px;
+  }
+  .market {
+    gap: 7px;
+  }
+  h1 {
+    font-size: 17px;
+  }
+  .actions {
+    gap: 3px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 56%;
+  }
+  .primary {
+    font-size: 11px;
+    padding: 0 9px;
+    height: 35px;
+  }
+  #status {
+    font-size: 10px;
+    width: 100%;
+    text-align: right;
+  }
+  .tools {
+    padding: 9px 8px;
+  }
+  .controls button {
+    padding: 0 6px;
+    min-width: 30px;
+  }
+  .group button {
+    width: 36px;
+    padding: 0;
+  }
+  .tools {
+    gap: 2px;
+  }
+  #ohlc {
+    font-size: 10px;
+    gap: 2px;
+    justify-content: space-between;
+  }
+  small {
+    font-size: 10px;
+    margin-right: 2px;
+  }
+  #plot {
+    height: clamp(230px, 34svh, 350px);
+    margin: 0 3px 0 7px;
+  }
+  #detail {
+    padding: 6px 10px 13px;
+  }
+  .split {
+    display: block;
+    margin-top: 2px;
+  }
+  .minutes {
+    margin: 0;
+  }
+  #mini {
+    height: 84px;
+  }
+  .heading {
+    gap: 6px;
+  }
+  h2 {
+    font-size: 14px;
+  }
+  #coverage {
+    font-size: 10px;
+  }
+  #slots button {
+    padding: 0;
+    height: 36px;
+  }
+  .info {
+    padding: 10px 0 0;
+    border: 0;
+  }
+  #values {
+    margin: 8px 0;
+    font-size: 11px;
+  }
+  .info button {
+    height: 33px;
+  }
+  footer span:last-child {
+    display: none;
+  }
+  #reason strong {
+    font-size: 13px;
+  }
+  #state {
+    font-size: 11px;
+    margin-left: auto;
+  }
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>MinuteLens · BTC/USD</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong class="brand"><i></i>MinuteLens</strong>
+        <div class="grow"></div>
+        <a
+          href="https://github.com/dheeraj-gilada/twelve-data-hackathon"
+          target="_blank"
+          rel="noopener"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section class="top">
+        <div class="market">
+          <span class="coin">₿</span>
+          <div>
+            <h1 id="symbol">BTC/USD</h1>
+            <div id="source">Synthetic replay</div>
+          </div>
+        </div>
+        <div class="actions">
+          <span id="status" role="status"></span
+          ><button id="switch" hidden>Live feed</button
+          ><button id="play" class="primary">
+            ▶ &nbsp; Replay interruption
+          </button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="tools">
+          <div class="group">
+            <button id="one">1m</button
+            ><button id="five" aria-pressed="true">5m</button>
+          </div>
+          <div class="divider"></div>
+          <div id="ohlc"></div>
+          <div class="grow"></div>
+          <div class="controls">
+            <button aria-label="Pan earlier" title="Pan earlier" id="left">
+              ‹</button
+            ><button aria-label="Pan later" title="Pan later" id="right">
+              ›</button
+            ><button id="minus" aria-label="Zoom out" title="Zoom out">−</button
+            ><button id="plus" aria-label="Zoom in" title="Zoom in">+</button
+            ><button id="latest" title="Return to live edge">Latest →</button>
+          </div>
+        </div>
+        <div id="plot"></div>
+        <div id="detail" hidden>
+          <div class="heading">
+            <h2 id="range"></h2>
+            <span id="coverage"></span>
+            <div class="grow"></div>
+            <button id="close" aria-label="Close inspection">×</button>
+          </div>
+          <div class="split">
+            <div class="minutes">
+              <canvas id="mini" aria-hidden="true"></canvas>
+              <div id="slots"></div>
+            </div>
+            <div class="info">
+              <div class="heading">
+                <button id="prev" aria-label="Previous minute">‹</button
+                ><strong id="selected"></strong
+                ><button id="next" aria-label="Next minute">›</button
+                ><span id="state"></span>
+              </div>
+              <div id="values"></div>
+              <div id="reason" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <div id="hint">Select a five-minute candle to inspect its minutes.</div>
+      </section>
+      <footer>
+        <span id="caption">Synthetic prices · All times UTC</span
+        ><span>Scroll to zoom · Drag to pan</span>
+      </footer>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
