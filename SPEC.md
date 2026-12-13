@@ -44,6 +44,18 @@ TradingView uses lower intervals for backtesting. Highcharts documents grouping 
 | UX-4 | Keyboard focus is visible. Arrow keys navigate candles, Enter selects, and Escape closes detail and restores chart focus. Provide keyboard access to minute navigation, timeframe, pan, zoom and Return to live. Make selected values and status available as accessible text. Color alone never conveys a repair or missing interval. |
 | UX-5 | While browsing history, a live tick, repair or resize preserves the selected time and viewing position. Closing detail retains zoom and position. Return to live restores following the latest candle. A repair never opens detail or moves focus by itself. |
 
+## Approved interface revision · MinuteLens V2
+
+The desktop and mobile mockups establish the visual hierarchy. Every displayed value, timestamp, extreme and revision comes from the selected series. The synthetic BTC/USD demo and the small model fixture in REC-4 use different price ranges.
+
+| ID | Acceptance criterion |
+| --- | --- |
+| UI-1 | A white, full-width workspace uses a black wordmark, neutral text, hairline dividers and no card shadows. Use Geist Sans for controls and Geist Mono for aligned figures. The toolbar has at least 24 px horizontal desktop insets, 12 px mobile insets and clear space between instrument, interval and playback groups. Show the latest price separately from the inspected OHLC values. Underline the active interval. |
+| UI-2 | Both plots use faint neutral gridlines (#f1f1f1 or lighter), readable grey axes and the same green and red candle palette. A grey band and dark time label mark the pinned selection. A dashed guide follows the pointer. Amber identifies interrupted or revised data alongside a text explanation. Consumers can override renderer colors and typography per chart. |
+| UI-3 | On desktop, show the five-minute breakdown beside the selected minute’s details. On phones stack them in reading order. Label the highest and lowest available prices at their corresponding minutes, choosing the first occurrence for ties. Keep empty and future slots distinct. A tap on a mini candle or its time selects that minute. Closing the inspector expands the main chart. |
+| UI-4 | For revised minutes, show a semantic table with Field, Observed, Recovered and Change columns. Emphasize only changed rows with bold text and a faint amber fill. In the BTC/USD replay the 10:03 high moves from 85,950.00 to 86,125.00 (+175.00). Unchanged fields show an em dash. The 10:02 low is 85,220.00. Other states show available values and their coverage explanation without inventing a prior price. |
+| UI-5 | Verify replay, keyboard and pointer selection, minute navigation, timeframe, pan, zoom, closing and reopening, and viewport changes. At 360 and 390 CSS pixels all four table columns fit and controls remain accessible. Check a public HTTPS replay from a clean browser after deployment. |
+
 ## Reconnect and revision history
 
 **REC-1 · Detect and resume.** Record observed connection loss through successful symbol resubscription. Include upstream feed failures even when the browser remains connected to the adapter. A quiet feed alone supplies no outage evidence. Mark each overlapping minute potentially partial. Keep observed values and leave empty minutes blank. Retry transient disconnects with capped backoff and one active subscription. Stop automatic retries on invalid credentials and report a safe error.
