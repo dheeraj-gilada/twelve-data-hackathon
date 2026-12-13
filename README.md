@@ -32,6 +32,8 @@ After building, serve the entire `dist/` directory alongside this HTML. Give the
 
 Use UTC epoch milliseconds. Supply one series per instrument and venue. Call `setSeries(new Series())` to switch, `setHistory(rows, now)` to merge completed bars and `push(tick)` for incremental prices. A confirmed minute wins over late ticks. The default display uses two decimal places. `setTimeframe(1 | 5)` derives bars locally. The container resizes automatically, or call `resize(width, height)` in CSS pixels.
 
+Pass `theme` as an optional second-argument property to `createChart` to override individual colors or the Canvas font. Each chart merges its overrides with the exported `defaultTheme`. The [theme definition](src/render/theme.ts) lists the available fields.
+
 The optional `onChange(view)` callback supplies the current frame, selection, hover and series for host controls. Treat the view as read-only. Use `select(time)`, `select()` to clear, `pan(pixels)`, `zoom(factor)`, `latest()` and `focus()` for custom controls. Direct series changes require `refresh()`. Destroy the chart and stop host-owned feed work separately.
 
 For custom feeds, mark the affected interval with `series.mark(from, until)` and call `recovery.queue(now)` after reconnect. Construct `Recovery` with the series, an asynchronous history reader over [from, until), and a refresh callback. Call `poll(now)` as the clock advances and `stop()` on teardown. See [the live adapter](demo/live.js) and [synthetic replay](demo/replay.js).

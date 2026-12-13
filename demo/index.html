@@ -5,88 +5,120 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>MinuteLens · BTC/USD</title>
+    <link
+      rel="preload"
+      href="/geist-mono.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
-      <nav>
-        <strong class="brand"><i></i>MinuteLens</strong>
-        <div class="grow"></div>
-        <a
-          href="https://github.com/dheeraj-gilada/twelve-data-hackathon"
-          target="_blank"
-          rel="noopener"
-          >GitHub ↗</a
-        >
-      </nav>
+      <strong>MinuteLens</strong
+      ><a
+        href="https://github.com/dheeraj-gilada/twelve-data-hackathon"
+        target="_blank"
+        rel="noopener"
+        >GitHub
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 19 19 5M6 5h13v13" /></svg
+      ></a>
     </header>
     <main>
-      <section class="top">
-        <div class="market">
-          <span class="coin">₿</span>
-          <div>
-            <h1 id="symbol">BTC/USD</h1>
-            <div id="source">Synthetic replay</div>
-          </div>
+      <section class="toolbar" aria-label="Market and playback">
+        <div class="instrument">
+          <h1 id="symbol">BTC/USD</h1>
+          <span id="last"></span>
         </div>
-        <div class="actions">
-          <span id="status" role="status"></span
-          ><button id="switch" hidden>Live feed</button
-          ><button id="play" class="primary">
-            ▶ &nbsp; Replay interruption
+        <div class="intervals">
+          <button id="one">1m</button
+          ><button id="five" aria-pressed="true">5m</button>
+        </div>
+        <button id="play" title="Replay the feed interruption">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6" /></svg
+          >Replay
+        </button>
+        <span id="source">Synthetic replay</span>
+        <span id="status" role="status"></span
+        ><button id="switch" hidden>Live feed</button>
+      </section>
+      <div class="tools">
+        <div id="ohlc"></div>
+        <div class="controls">
+          <button
+            id="latest"
+            aria-label="Return to latest"
+            title="Return to latest"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 12h14m-6-6 6 6-6 6M21 5v14" />
+            </svg>
+          </button>
+          <button id="plus" aria-label="Zoom in" title="Zoom in">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2 6 6 6M6.5 10h7M10 6.5v7"
+              />
+            </svg>
+          </button>
+          <button id="minus" aria-label="Zoom out" title="Zoom out">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2 6 6 6M6.5 10h7"
+              />
+            </svg>
+          </button>
+          <button id="left" aria-label="Pan earlier" title="Pan earlier">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+          </button>
+          <button id="right" aria-label="Pan later" title="Pan later">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m9 6 6 6-6 6" />
+            </svg>
           </button>
         </div>
-      </section>
-      <section class="card">
-        <div class="tools">
-          <div class="group">
-            <button id="one">1m</button
-            ><button id="five" aria-pressed="true">5m</button>
+      </div>
+      <div id="plot"></div>
+      <section id="detail" hidden aria-labelledby="range">
+        <div class="heading">
+          <h2 id="range"></h2>
+          <span id="coverage"></span
+          ><button id="close" aria-label="Close inspection">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 5l14 14M19 5 5 19" />
+            </svg>
+          </button>
+        </div>
+        <div class="split">
+          <div class="minutes">
+            <canvas id="mini" aria-hidden="true"></canvas>
+            <div id="slots"></div>
           </div>
-          <div class="divider"></div>
-          <div id="ohlc"></div>
-          <div class="grow"></div>
-          <div class="controls">
-            <button aria-label="Pan earlier" title="Pan earlier" id="left">
-              ‹</button
-            ><button aria-label="Pan later" title="Pan later" id="right">
-              ›</button
-            ><button id="minus" aria-label="Zoom out" title="Zoom out">−</button
-            ><button id="plus" aria-label="Zoom in" title="Zoom in">+</button
-            ><button id="latest" title="Return to live edge">Latest →</button>
+          <div class="info">
+            <div class="heading">
+              <strong id="selected"></strong><span id="state"></span>
+              <button id="prev" aria-label="Previous minute">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m15 6-6 6 6 6" />
+                </svg></button
+              ><button id="next" aria-label="Next minute">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+            <div id="values"></div>
+            <div id="reason" aria-live="polite"></div>
           </div>
         </div>
-        <div id="plot"></div>
-        <div id="detail" hidden>
-          <div class="heading">
-            <h2 id="range"></h2>
-            <span id="coverage"></span>
-            <div class="grow"></div>
-            <button id="close" aria-label="Close inspection">×</button>
-          </div>
-          <div class="split">
-            <div class="minutes">
-              <canvas id="mini" aria-hidden="true"></canvas>
-              <div id="slots"></div>
-            </div>
-            <div class="info">
-              <div class="heading">
-                <button id="prev" aria-label="Previous minute">‹</button
-                ><strong id="selected"></strong
-                ><button id="next" aria-label="Next minute">›</button
-                ><span id="state"></span>
-              </div>
-              <div id="values"></div>
-              <div id="reason" aria-live="polite"></div>
-            </div>
-          </div>
-        </div>
-        <div id="hint">Select a five-minute candle to inspect its minutes.</div>
       </section>
-      <footer>
-        <span id="caption">Synthetic prices · All times UTC</span
-        ><span>Scroll to zoom · Drag to pan</span>
-      </footer>
+      <div id="hint">Select a five-minute candle to inspect its minutes.</div>
+      <footer id="caption" hidden></footer>
     </main>
     <script type="module" src="/app.js"></script>
   </body>

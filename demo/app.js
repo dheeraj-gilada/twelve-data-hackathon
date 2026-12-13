@@ -1,6 +1,6 @@
 import { createChart, fields, minute, bucket } from "/dist/index.js";
-import { surface, candle, price, time } from "/dist/render/canvas.js";
-import { scale } from "/dist/scales/scale.js";
+import { price, time } from "/dist/render/canvas.js";
+import { comparison, drawMinutes } from "./inspector.js";
 import { replay, start } from "./replay.js";
 import { live } from "./live.js";
 const el = (id) => document.getElementById(id);
@@ -11,13 +11,13 @@ let now = start,
   previous,
   stop,
   expired = false;
-function prices(bar, compact) {
+function prices(bar) {
   if (!bar) return "No price data";
   return fields
     .map(
       (k) =>
         "<span><small>" +
-        (compact ? k[0].toUpperCase() : k[0].toUpperCase() + k.slice(1)) +
+        k[0].toUpperCase() +
         "</small>" +
         price(bar[k]) +
         "</span>",
@@ -46,7 +46,7 @@ function inspect(v) {
     if (mode === "replay" && t === start && frame === 5) active = 3;
     previous = t;
   }
-  active = Math.min(active, entries.length - 1);
+  active = Math.max(0, Math.min(active, entries.length - 1));
   const stamp = t + active * minute;
   const entry = entries[active];
   const bar = entry?.bar;
@@ -67,7 +67,18 @@ function inspect(v) {
         : "1m candle";
   el("selected").textContent = time(stamp) + " UTC";
   el("state").textContent = state;
-  el("values").innerHTML = bar ? prices(bar, false) : "";
+  el("state").classList.toggle(
+    "alert",
+    [
+      "Checking",
+      "Revised",
+      "Filled from history",
+      "History unavailable",
+    ].includes(state),
+  );
+  const values = el("values");
+  const table = comparison(bar, entry?.before);
+  if (values.innerHTML !== table) values.innerHTML = table;
   el("prev").disabled = active === 0;
   el("next").disabled = active === frame - 1;
   const reason = el("reason");
@@ -85,77 +96,27 @@ function inspect(v) {
     reason.textContent =
       "Completed history revised the observed prices after partial coverage.";
     if (mode === "replay")
-      reason.textContent =
-        "The feed disconnected at 10:03:40. History restored the missed high.";
-    for (const k of fields) {
-      const old = entry.before[k],
-        diff = Number(bar[k].toFixed(2)) - Number(old.toFixed(2));
-      if (!diff) continue;
-      const line = document.createElement("strong");
-      line.textContent =
-        k[0].toUpperCase() +
-        k.slice(1) +
-        " " +
-        price(old) +
-        " → " +
-        price(bar[k]) +
-        " (" +
-        (diff > 0 ? "+" : "") +
-        price(diff) +
-        ")";
-      reason.prepend(line);
-    }
+      reason.textContent = "Feed interrupted at 10:03:40 UTC.";
   }
-  const { ctx, w, h } = surface(el("mini"));
-  const bars = entries.flatMap((e) => (e?.bar ? [e.bar] : []));
-  const lo = Math.min(...bars.map((b) => b.low)),
-    hi = Math.max(...bars.map((b) => b.high));
-  const y = scale(hi, lo, h - 24).pixel;
   el("slots").style.gridTemplateColumns = "repeat(" + frame + ",1fr)";
-  slots.forEach((button, i) => {
-    button.hidden = i >= frame;
-    if (button.hidden) return;
-    const slot = entries[i],
-      size = w / frame;
-    button.textContent = time(t + i * minute);
-    button.setAttribute(
-      "aria-label",
-      button.textContent +
-        " " +
-        (slot?.state ?? (t + i * minute > now ? "Upcoming" : "Missing")),
-    );
-    button.className = active === i ? "chosen" : "";
-    button.setAttribute("aria-pressed", String(active === i));
-    if (active === i) {
-      ctx.fillStyle = "#f0edff";
-      ctx.beginPath();
-      ctx.roundRect(size * i, 0, size, h + 10, 8);
-      ctx.fill();
-    }
-    const x = size * (i + 0.5);
-    if (slot?.bar)
-      candle(
-        ctx,
-        slot.bar,
-        x,
-        (n) => (hi === lo ? h / 2 : y(n) + 12),
-        Math.min(24, size * 0.32),
-      );
-    else {
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#5c667a";
-      ctx.font = "10px Inter";
-      ctx.fillText(t + i * minute > now ? "Upcoming" : "Missing", x, h / 2);
-    }
-  });
+  drawMinutes(el("mini"), slots, entries, t, now, active);
 }
+el("mini").onclick = (e) => {
+  const width = Number(e.currentTarget.dataset.plotWidth);
+  const visible = slots.filter((b) => !b.hidden);
+  if (e.offsetX >= 0 && e.offsetX < width)
+    visible[Math.floor((e.offsetX / width) * visible.length)].click();
+};
 const chart = createChart(el("plot"), {
   onExpire() {
     expired = true;
   },
   onChange(v) {
     const t = v.hover ?? v.selected ?? bucket(v.series.latest, v.frame);
-    el("ohlc").innerHTML = prices(v.series.bar(t, v.frame), true);
+    el("ohlc").innerHTML = prices(v.series.bar(t, v.frame));
+    const latest = v.series.bar(bucket(v.series.latest, v.frame), v.frame);
+    el("last").textContent = latest ? price(latest.close) : "—";
+    if (mode === "live") now = Date.now();
     el("one").setAttribute("aria-pressed", String(v.frame === 1));
     el("five").setAttribute("aria-pressed", String(v.frame === 5));
     el("detail").hidden = v.selected === undefined;
@@ -188,6 +149,7 @@ function change(next, animate = false) {
   el("source").textContent = real
     ? config.exchange + " · Live"
     : "Synthetic replay";
+  el("caption").hidden = !real;
   el("caption").innerHTML = real
     ? '<a href="https://twelvedata.com">Data provided by Twelve Data</a> · UTC'
     : "Synthetic prices · All times UTC";
@@ -196,11 +158,11 @@ function change(next, animate = false) {
 el("play").onclick = () => change("replay", true);
 el("switch").onclick = () => change(mode === "live" ? "replay" : "live");
 el("prev").onclick = () => {
-  active--;
+  active = Math.max(0, active - 1);
   chart.refresh();
 };
 el("next").onclick = () => {
-  active++;
+  active = Math.min(4, active + 1);
   chart.refresh();
 };
 el("close").onclick = () => {
@@ -215,6 +177,7 @@ el("minus").onclick = () => chart.zoom(0.8);
 el("one").onclick = () => chart.setTimeframe(1);
 el("five").onclick = () => chart.setTimeframe(5);
 change("replay");
+document.fonts.ready.then(chart.refresh);
 fetch("/config")
   .then((r) => r.json())
   .then((c) => {

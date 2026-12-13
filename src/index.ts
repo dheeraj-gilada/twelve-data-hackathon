@@ -10,10 +10,17 @@ import { draw, margin, type View } from "./render/canvas.js";
 import { clamp } from "./scales/scale.js";
 export * from "./core/series.js";
 export { Recovery } from "./feed/recovery.js";
+import { defaultTheme, type ChartTheme } from "./render/theme.js";
+export { defaultTheme, type ChartTheme };
 export function createChart(
   host: HTMLElement,
-  options: { onChange?: (view: View) => void; onExpire?: () => void } = {},
+  options: {
+    theme?: Partial<ChartTheme>;
+    onChange?: (view: View) => void;
+    onExpire?: () => void;
+  } = {},
 ) {
+  const theme = { ...defaultTheme, ...options.theme };
   const canvas = document.createElement("canvas");
   canvas.style.cssText =
     "display:block;width:100%;height:100%;touch-action:none";
@@ -49,7 +56,7 @@ export function createChart(
         v.selected = undefined;
         options.onExpire?.();
       }
-      draw(canvas, v);
+      draw(canvas, v, theme);
       options.onChange?.(v);
     });
   }

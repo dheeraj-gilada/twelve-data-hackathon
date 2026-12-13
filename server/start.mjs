@@ -91,11 +91,15 @@ peers.on("connection", (peer) => {
   else if (ready) peer.send('{"event":"ready"}');
 });
 const files = new Map([
+  [
+    "/geist-mono.woff2",
+    "node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
+  ],
   ["/", "demo/index.html"],
   ["/style.css", "demo/style.css"],
   [
-    "/inter.woff2",
-    "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+    "/geist.woff2",
+    "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
   ],
 ]);
 const types = {
@@ -189,7 +193,7 @@ const server = http.createServer(async (req, res) => {
       return reply(200, JSON.stringify(await history(url)));
     }
     let file = files.get(path);
-    if (/^\/(app|live|replay)\.js$/.test(path)) file = "demo" + path;
+    if (/^\/(app|live|replay|inspector)\.js$/.test(path)) file = "demo" + path;
     if (/^\/dist\/(?:[a-z]+\/)?[a-z]+\.js$/.test(path)) file = path.slice(1);
     if (!file) return reply(404, "{}");
     reply(200, await readFile(file), types[file.split(".").pop()]);
